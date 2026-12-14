@@ -1,0 +1,117 @@
+# Test design (brief §3.2 step 3 and Table 4): deliberate errors injected ONLY into the test copy.
+# Each error is recorded in the separate error register (data/register/), which the engine never reads.
+# Errors avoid 2020-Q1 to 2021-Q4 so that they do not mix with the genuine pandemic shock,
+# and are spread over different countries, series and years.
+
+design_id: TD-1.0
+reference_file: data/reference/aegis_reference_dataset.csv
+test_file: data/test/aegis_test_dataset.csv
+register_file: data/register/aegis_error_register.csv
+
+errors:
+  - id: E01
+    type: Single-value increase
+    series_id: CREDIT_FR
+    period: "2017-Q3"
+    action: spike
+    k_robust_sd: 6           # brief: 4 to 8 x robust historical variability
+    window: 20               # robust SD = MAD x 1.4826 of the quarterly log change, previous 20 quarters
+    expected: AN03 POINT_SPIKE
+    controls: [DT-01]
+
+  - id: E02
+    type: Single-value decrease
+    series_id: CREDIT_JP
+    period: "2023-Q2"
+    action: spike
+    k_robust_sd: -6
+    window: 20
+    expected: AN03 POINT_SPIKE
+    controls: [DT-01]
+
+  - id: E03
+    type: Sustained change in level
+    series_id: CREDIT_DE
+    period: "2013-Q1"
+    action: level_shift
+    quarters: 4
+    pct: 20                  # brief: 15 to 30 %, same shift on 4 consecutive quarters
+    expected: AN04 PERSISTENT_SHIFT
+    controls: [DT-05, DT-01]
+
+  - id: E04
+    type: Repeated value across quarters
+    series_id: RATIO_IT
+    period: "2016-Q2"
+    action: repeat_previous
+    quarters: 2              # brief: copy the preceding value into 2 to 4 quarters
+    expected: AN05 STALE_SERIES
+    controls: [DT-02]
+
+  - id: E05
+    type: Repeated value across quarters
+    series_id: CREDIT_CA
+    period: "2024-Q1"
+    action: repeat_previous
+    quarters: 3
+    expected: AN05 STALE_SERIES
+    controls: [DT-02]
+
+  - id: E06
+    type: Missing row
+    series_id: CREDIT_ES
+    period: "2015-Q4"
+    action: delete_row
+    expected: AN01 MISSING_PERIOD (absent quarter)
+    controls: [DQ-01]
+
+  - id: E07
+    type: Missing value
+    series_id: RATIO_GB
+    period: "2018-Q2"
+    action: empty_value
+    expected: AN01 MISSING_PERIOD (missing value)
+    controls: [DQ-01]
+
+  - id: E08
+    type: Missing latest period
+    series_id: RATIO_US
+    period: "2026-Q2"
+    action: delete_row
+    expected: AN01 MISSING_PERIOD, High (latest period)
+    controls: [DQ-01, DQ-04]
+
+  - id: E09
+    type: Duplicate observation
+    series_id: RATIO_FR
+    period: "2012-Q4"
+    action: duplicate_row
+    expected: AN02 DUPLICATE
+    controls: [DQ-02]
+
+  - id: E10
+    type: Inconsistency between related series
+    series_id: CREDIT_US
+    period: "2025-Q1"
+    action: scale
+    pct: 9                   # credit changed, RATIO_US unchanged; tolerance 6 % on implied GDP
+    expected: AN07 CROSS_SERIES_INCONSISTENCY
+    controls: [DT-03]
+
+  - id: E11
+    type: Value outside limits
+    series_id: RATIO_ES
+    period: "2011-Q3"
+    action: set_value
+    value: -15               # ratio limits 0 to 400 % of GDP
+    expected: Validity alert (no AN code)
+    controls: [DQ-03]
+
+  - id: E12
+    type: Peer divergence
+    series_id: RATIO_GB
+    period: "2023-Q4"
+    action: scale
+    pct: -4                  # one country moves against its peers in a calm quarter
+    expected: AN06 PEER_DIVERGENCE
+    controls: [DT-04]

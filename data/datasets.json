@@ -1,0 +1,30 @@
+{
+  "design_id": "TD-1.0",
+  "profile": "BIS-CREDIT",
+  "sources": [
+    {
+      "file_name": "WS_TC_csv_flat.zip",
+      "sha256": "b63b150dda1a9d84f30b398f0bbf2c2ca2bf785e987bd69fafe8d1f741526713"
+    },
+    {
+      "file_name": "WS_CREDIT_GAP_csv_flat.zip",
+      "sha256": "3c46cd659a72c50e208f90c92819614e6ea2b2a5218101996c5ef47ff8d415b7"
+    }
+  ],
+  "reference": {
+    "file": "data/reference/aegis_reference_dataset.csv",
+    "rows": 1056,
+    "sha256": "92a3a302f54f240a6d9057e46fe1cfba1f32839f69f1059053beaca831e20d62"
+  },
+  "test": {
+    "file": "data/test/aegis_test_dataset.csv",
+    "rows": 1055,
+    "sha256": "0be753a9287531da280fe8dbd0eaac3be1169f600384e1c64368fcc7a26ba656"
+  },
+  "register": {
+    "file": "data/register/aegis_error_register.csv",
+    "errors": 12,
+    "lines": 18,
+    "sha256": "acff1c66cd7f8f0e63d611c0abd2a6b34454be6086fa8d96adc43c1b0ade259e"
+  }
+}

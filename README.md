@@ -21,7 +21,7 @@ Work in progress. This first commit sets the project structure and the governanc
 | Part | Status |
 |---|---|
 | Governance configuration (`config/`) | draft, to approve before assessed runs |
-| Data preparation (`scripts/prepare_data.py`) | to do |
+| Data preparation (`scripts/prepare_data.py`) | done: 16 series, 1,056 reference rows, 12 deliberate errors |
 | Engine, 6 stages (`aegis/`) | to do |
 | Interface (`app/`) | to do |
 | Tests (`tests/`) | to do |
@@ -56,8 +56,20 @@ and save them unchanged in `data/raw/`:
 - https://data.bis.org/static/bulk/WS_TC_csv_flat.zip – credit to the non-financial sector
 - https://data.bis.org/static/bulk/WS_CREDIT_GAP_csv_flat.zip – credit-to-GDP gaps
 
-Record the URL, download date and SHA-256 of each file in `data/sources.json`
-(`shasum -a 256 <file>` on macOS, `certutil -hashfile <file> SHA256` on Windows).
+Then build the datasets (brief §3.2, steps 1 to 3):
+
+```
+python scripts/prepare_data.py --downloaded-at "2026-12-14 16:07 Europe/Paris"
+```
+
+This records URL, download date and SHA-256 of each source in `data/sources.json`, writes the
+reference dataset and its series selection (`data/reference/`), the test copy (`data/test/`) and the
+separate error register (`data/register/`), with their fingerprints in `data/datasets.json`.
+The deliberate errors are defined in `scripts/test_design.yaml`. Existing outputs are never overwritten.
+
+Current datasets: 8 countries (FR, DE, IT, ES, US, GB, JP, CA) × 2 series (credit to the private
+non-financial sector, credit-to-GDP ratio) × 66 quarters (2010-Q1 to 2026-Q2) = 1,056 observations;
+12 deliberate errors (18 register lines) in the test copy.
 
 ## Set-up and run
 

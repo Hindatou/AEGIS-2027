@@ -1,0 +1,24 @@
+{
+  "sources": [
+    {
+      "measure": "credit",
+      "bis_dataset": "WS_TC",
+      "title": "Credit to the non-financial sector",
+      "source_url": "https://data.bis.org/static/bulk/WS_TC_csv_flat.zip",
+      "downloaded_at": "2026-12-14 16:07 Europe/Paris (uploaded by H. Karambiri)",
+      "file_name": "WS_TC_csv_flat.zip",
+      "bytes": 1823953,
+      "sha256": "b63b150dda1a9d84f30b398f0bbf2c2ca2bf785e987bd69fafe8d1f741526713"
+    },
+    {
+      "measure": "ratio",
+      "bis_dataset": "WS_CREDIT_GAP",
+      "title": "Credit-to-GDP gaps",
+      "source_url": "https://data.bis.org/static/bulk/WS_CREDIT_GAP_csv_flat.zip",
+      "downloaded_at": "2026-12-14 16:07 Europe/Paris (uploaded by H. Karambiri)",
+      "file_name": "WS_CREDIT_GAP_csv_flat.zip",
+      "bytes": 255277,
+      "sha256": "3c46cd659a72c50e208f90c92819614e6ea2b2a5218101996c5ef47ff8d415b7"
+    }
+  ]
+}

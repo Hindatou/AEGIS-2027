@@ -1,0 +1,341 @@
+{
+  "profile": "BIS-CREDIT",
+  "series": [
+    {
+      "series_id": "CREDIT_FR",
+      "bis_dataset": "WS_TC",
+      "bis_series_key": "Q:FR:P:A:M:XDC:A",
+      "dimensions": {
+        "FREQ": "Q: Quarterly",
+        "BORROWERS_CTY": "FR: France",
+        "TC_BORROWERS": "P: Private non-financial sector",
+        "TC_LENDERS": "A: All sectors",
+        "VALUATION": "M: Market value",
+        "UNIT_TYPE": "XDC: Domestic currency (incl. conv. to current ccy made using a fix parity)",
+        "TC_ADJUST": "A: Adjusted for breaks"
+      },
+      "title": "France - Credit to Private non-financial sector from All sectors at Market value - domestic currency - Adjusted for breaks",
+      "country": "FR",
+      "measure": "credit",
+      "unit": "Euro (Billions)",
+      "first_period": "2010-Q1",
+      "last_period": "2026-Q2",
+      "observations": 66,
+      "missing_quarters_in_scope": 0
+    },
+    {
+      "series_id": "CREDIT_DE",
+      "bis_dataset": "WS_TC",
+      "bis_series_key": "Q:DE:P:A:M:XDC:A",
+      "dimensions": {
+        "FREQ": "Q: Quarterly",
+        "BORROWERS_CTY": "DE: Germany",
+        "TC_BORROWERS": "P: Private non-financial sector",
+        "TC_LENDERS": "A: All sectors",
+        "VALUATION": "M: Market value",
+        "UNIT_TYPE": "XDC: Domestic currency (incl. conv. to current ccy made using a fix parity)",
+        "TC_ADJUST": "A: Adjusted for breaks"
+      },
+      "title": "Germany - Credit to Private non-financial sector from All sectors at Market value - domestic currency - Adjusted for breaks",
+      "country": "DE",
+      "measure": "credit",
+      "unit": "Euro (Billions)",
+      "first_period": "2010-Q1",
+      "last_period": "2026-Q2",
+      "observations": 66,
+      "missing_quarters_in_scope": 0
+    },
+    {
+      "series_id": "CREDIT_IT",
+      "bis_dataset": "WS_TC",
+      "bis_series_key": "Q:IT:P:A:M:XDC:A",
+      "dimensions": {
+        "FREQ": "Q: Quarterly",
+        "BORROWERS_CTY": "IT: Italy",
+        "TC_BORROWERS": "P: Private non-financial sector",
+        "TC_LENDERS": "A: All sectors",
+        "VALUATION": "M: Market value",
+        "UNIT_TYPE": "XDC: Domestic currency (incl. conv. to current ccy made using a fix parity)",
+        "TC_ADJUST": "A: Adjusted for breaks"
+      },
+      "title": "Italy - Credit to Private non-financial sector from All sectors at Market value - domestic currency - Adjusted for breaks",
+      "country": "IT",
+      "measure": "credit",
+      "unit": "Euro (Billions)",
+      "first_period": "2010-Q1",
+      "last_period": "2026-Q2",
+      "observations": 66,
+      "missing_quarters_in_scope": 0
+    },
+    {
+      "series_id": "CREDIT_ES",
+      "bis_dataset": "WS_TC",
+      "bis_series_key": "Q:ES:P:A:M:XDC:A",
+      "dimensions": {
+        "FREQ": "Q: Quarterly",
+        "BORROWERS_CTY": "ES: Spain",
+        "TC_BORROWERS": "P: Private non-financial sector",
+        "TC_LENDERS": "A: All sectors",
+        "VALUATION": "M: Market value",
+        "UNIT_TYPE": "XDC: Domestic currency (incl. conv. to current ccy made using a fix parity)",
+        "TC_ADJUST": "A: Adjusted for breaks"
+      },
+      "title": "Spain - Credit to Private non-financial sector from All sectors at Market value - domestic currency - Adjusted for breaks",
+      "country": "ES",
+      "measure": "credit",
+      "unit": "Euro (Billions)",
+      "first_period": "2010-Q1",
+      "last_period": "2026-Q2",
+      "observations": 66,
+      "missing_quarters_in_scope": 0
+    },
+    {
+      "series_id": "CREDIT_US",
+      "bis_dataset": "WS_TC",
+      "bis_series_key": "Q:US:P:A:M:XDC:A",
+      "dimensions": {
+        "FREQ": "Q: Quarterly",
+        "BORROWERS_CTY": "US: United States",
+        "TC_BORROWERS": "P: Private non-financial sector",
+        "TC_LENDERS": "A: All sectors",
+        "VALUATION": "M: Market value",
+        "UNIT_TYPE": "XDC: Domestic currency (incl. conv. to current ccy made using a fix parity)",
+        "TC_ADJUST": "A: Adjusted for breaks"
+      },
+      "title": "United States - Credit to Private non-financial sector from All sectors at Market value - domestic currency - Adjusted for breaks",
+      "country": "US",
+      "measure": "credit",
+      "unit": "US dollar (Billions)",
+      "first_period": "2010-Q1",
+      "last_period": "2026-Q2",
+      "observations": 66,
+      "missing_quarters_in_scope": 0
+    },
+    {
+      "series_id": "CREDIT_GB",
+      "bis_dataset": "WS_TC",
+      "bis_series_key": "Q:GB:P:A:M:XDC:A",
+      "dimensions": {
+        "FREQ": "Q: Quarterly",
+        "BORROWERS_CTY": "GB: United Kingdom",
+        "TC_BORROWERS": "P: Private non-financial sector",
+        "TC_LENDERS": "A: All sectors",
+        "VALUATION": "M: Market value",
+        "UNIT_TYPE": "XDC: Domestic currency (incl. conv. to current ccy made using a fix parity)",
+        "TC_ADJUST": "A: Adjusted for breaks"
+      },
+      "title": "United Kingdom - Credit to Private non-financial sector from All sectors at Market value - domestic currency - Adjusted for breaks",
+      "country": "GB",
+      "measure": "credit",
+      "unit": "Pound (sterling) (Billions)",
+      "first_period": "2010-Q1",
+      "last_period": "2026-Q2",
+      "observations": 66,
+      "missing_quarters_in_scope": 0
+    },
+    {
+      "series_id": "CREDIT_JP",
+      "bis_dataset": "WS_TC",
+      "bis_series_key": "Q:JP:P:A:M:XDC:A",
+      "dimensions": {
+        "FREQ": "Q: Quarterly",
+        "BORROWERS_CTY": "JP: Japan",
+        "TC_BORROWERS": "P: Private non-financial sector",
+        "TC_LENDERS": "A: All sectors",
+        "VALUATION": "M: Market value",
+        "UNIT_TYPE": "XDC: Domestic currency (incl. conv. to current ccy made using a fix parity)",
+        "TC_ADJUST": "A: Adjusted for breaks"
+      },
+      "title": "Japan - Credit to Private non-financial sector from All sectors at Market value - domestic currency - Adjusted for breaks",
+      "country": "JP",
+      "measure": "credit",
+      "unit": "Yen (Billions)",
+      "first_period": "2010-Q1",
+      "last_period": "2026-Q2",
+      "observations": 66,
+      "missing_quarters_in_scope": 0
+    },
+    {
+      "series_id": "CREDIT_CA",
+      "bis_dataset": "WS_TC",
+      "bis_series_key": "Q:CA:P:A:M:XDC:A",
+      "dimensions": {
+        "FREQ": "Q: Quarterly",
+        "BORROWERS_CTY": "CA: Canada",
+        "TC_BORROWERS": "P: Private non-financial sector",
+        "TC_LENDERS": "A: All sectors",
+        "VALUATION": "M: Market value",
+        "UNIT_TYPE": "XDC: Domestic currency (incl. conv. to current ccy made using a fix parity)",
+        "TC_ADJUST": "A: Adjusted for breaks"
+      },
+      "title": "Canada - Credit to Private non-financial sector from All sectors at Market value - domestic currency - Adjusted for breaks",
+      "country": "CA",
+      "measure": "credit",
+      "unit": "Canadian dollar (Billions)",
+      "first_period": "2010-Q1",
+      "last_period": "2026-Q2",
+      "observations": 66,
+      "missing_quarters_in_scope": 0
+    },
+    {
+      "series_id": "RATIO_FR",
+      "bis_dataset": "WS_CREDIT_GAP",
+      "bis_series_key": "Q:FR:P:A:A",
+      "dimensions": {
+        "FREQ": "Q: Quarterly",
+        "BORROWERS_CTY": "FR: France",
+        "TC_BORROWERS": "P: Private non-financial sector",
+        "TC_LENDERS": "A: All sectors",
+        "CG_DTYPE": "A: Credit-to-GDP ratios (actual data)"
+      },
+      "title": "",
+      "country": "FR",
+      "measure": "ratio",
+      "unit": "% of GDP",
+      "first_period": "2010-Q1",
+      "last_period": "2026-Q2",
+      "observations": 66,
+      "missing_quarters_in_scope": 0
+    },
+    {
+      "series_id": "RATIO_DE",
+      "bis_dataset": "WS_CREDIT_GAP",
+      "bis_series_key": "Q:DE:P:A:A",
+      "dimensions": {
+        "FREQ": "Q: Quarterly",
+        "BORROWERS_CTY": "DE: Germany",
+        "TC_BORROWERS": "P: Private non-financial sector",
+        "TC_LENDERS": "A: All sectors",
+        "CG_DTYPE": "A: Credit-to-GDP ratios (actual data)"
+      },
+      "title": "",
+      "country": "DE",
+      "measure": "ratio",
+      "unit": "% of GDP",
+      "first_period": "2010-Q1",
+      "last_period": "2026-Q2",
+      "observations": 66,
+      "missing_quarters_in_scope": 0
+    },
+    {
+      "series_id": "RATIO_IT",
+      "bis_dataset": "WS_CREDIT_GAP",
+      "bis_series_key": "Q:IT:P:A:A",
+      "dimensions": {
+        "FREQ": "Q: Quarterly",
+        "BORROWERS_CTY": "IT: Italy",
+        "TC_BORROWERS": "P: Private non-financial sector",
+        "TC_LENDERS": "A: All sectors",
+        "CG_DTYPE": "A: Credit-to-GDP ratios (actual data)"
+      },
+      "title": "",
+      "country": "IT",
+      "measure": "ratio",
+      "unit": "% of GDP",
+      "first_period": "2010-Q1",
+      "last_period": "2026-Q2",
+      "observations": 66,
+      "missing_quarters_in_scope": 0
+    },
+    {
+      "series_id": "RATIO_ES",
+      "bis_dataset": "WS_CREDIT_GAP",
+      "bis_series_key": "Q:ES:P:A:A",
+      "dimensions": {
+        "FREQ": "Q: Quarterly",
+        "BORROWERS_CTY": "ES: Spain",
+        "TC_BORROWERS": "P: Private non-financial sector",
+        "TC_LENDERS": "A: All sectors",
+        "CG_DTYPE": "A: Credit-to-GDP ratios (actual data)"
+      },
+      "title": "",
+      "country": "ES",
+      "measure": "ratio",
+      "unit": "% of GDP",
+      "first_period": "2010-Q1",
+      "last_period": "2026-Q2",
+      "observations": 66,
+      "missing_quarters_in_scope": 0
+    },
+    {
+      "series_id": "RATIO_US",
+      "bis_dataset": "WS_CREDIT_GAP",
+      "bis_series_key": "Q:US:P:A:A",
+      "dimensions": {
+        "FREQ": "Q: Quarterly",
+        "BORROWERS_CTY": "US: United States",
+        "TC_BORROWERS": "P: Private non-financial sector",
+        "TC_LENDERS": "A: All sectors",
+        "CG_DTYPE": "A: Credit-to-GDP ratios (actual data)"
+      },
+      "title": "",
+      "country": "US",
+      "measure": "ratio",
+      "unit": "% of GDP",
+      "first_period": "2010-Q1",
+      "last_period": "2026-Q2",
+      "observations": 66,
+      "missing_quarters_in_scope": 0
+    },
+    {
+      "series_id": "RATIO_GB",
+      "bis_dataset": "WS_CREDIT_GAP",
+      "bis_series_key": "Q:GB:P:A:A",
+      "dimensions": {
+        "FREQ": "Q: Quarterly",
+        "BORROWERS_CTY": "GB: United Kingdom",
+        "TC_BORROWERS": "P: Private non-financial sector",
+        "TC_LENDERS": "A: All sectors",
+        "CG_DTYPE": "A: Credit-to-GDP ratios (actual data)"
+      },
+      "title": "",
+      "country": "GB",
+      "measure": "ratio",
+      "unit": "% of GDP",
+      "first_period": "2010-Q1",
+      "last_period": "2026-Q2",
+      "observations": 66,
+      "missing_quarters_in_scope": 0
+    },
+    {
+      "series_id": "RATIO_JP",
+      "bis_dataset": "WS_CREDIT_GAP",
+      "bis_series_key": "Q:JP:P:A:A",
+      "dimensions": {
+        "FREQ": "Q: Quarterly",
+        "BORROWERS_CTY": "JP: Japan",
+        "TC_BORROWERS": "P: Private non-financial sector",
+        "TC_LENDERS": "A: All sectors",
+        "CG_DTYPE": "A: Credit-to-GDP ratios (actual data)"
+      },
+      "title": "",
+      "country": "JP",
+      "measure": "ratio",
+      "unit": "% of GDP",
+      "first_period": "2010-Q1",
+      "last_period": "2026-Q2",
+      "observations": 66,
+      "missing_quarters_in_scope": 0
+    },
+    {
+      "series_id": "RATIO_CA",
+      "bis_dataset": "WS_CREDIT_GAP",
+      "bis_series_key": "Q:CA:P:A:A",
+      "dimensions": {
+        "FREQ": "Q: Quarterly",
+        "BORROWERS_CTY": "CA: Canada",
+        "TC_BORROWERS": "P: Private non-financial sector",
+        "TC_LENDERS": "A: All sectors",
+        "CG_DTYPE": "A: Credit-to-GDP ratios (actual data)"
+      },
+      "title": "",
+      "country": "CA",
+      "measure": "ratio",
+      "unit": "% of GDP",
+      "first_period": "2010-Q1",
+      "last_period": "2026-Q2",
+      "observations": 66,
+      "missing_quarters_in_scope": 0
+    }
+  ]
+}

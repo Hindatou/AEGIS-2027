@@ -1,0 +1,19 @@
+error_id,error_type,series_id,country,country_name,period,original_value,modified_value,action,parameters,expected_anomaly,controls_tested
+E01,Single-value increase,CREDIT_FR,FR,France,2017-Q3,4575.791,4785.437,modify,"x exp(6 x robust SD); robust SD = MAD x 1.4826 of quarterly log change, 20 quarters 2012-Q3 to 2017-Q2 = 0.007466",AN03 POINT_SPIKE,DT-01
+E02,Single-value decrease,CREDIT_JP,JP,Japan,2023-Q2,1055797.4,1022426.100,modify,"x exp(-6 x robust SD); robust SD = MAD x 1.4826 of quarterly log change, 20 quarters 2018-Q2 to 2023-Q1 = 0.005353",AN03 POINT_SPIKE,DT-01
+E03,Sustained change in level,CREDIT_DE,DE,Germany,2013-Q1,3883.936,4660.723,modify,"+20 %, upward, 4 consecutive quarters",AN04 PERSISTENT_SHIFT,"DT-05, DT-01"
+E03,Sustained change in level,CREDIT_DE,DE,Germany,2013-Q2,3923.682,4708.418,modify,"+20 %, upward, 4 consecutive quarters",AN04 PERSISTENT_SHIFT,"DT-05, DT-01"
+E03,Sustained change in level,CREDIT_DE,DE,Germany,2013-Q3,3956.166,4747.399,modify,"+20 %, upward, 4 consecutive quarters",AN04 PERSISTENT_SHIFT,"DT-05, DT-01"
+E03,Sustained change in level,CREDIT_DE,DE,Germany,2013-Q4,3978.091,4773.709,modify,"+20 %, upward, 4 consecutive quarters",AN04 PERSISTENT_SHIFT,"DT-05, DT-01"
+E04,Repeated value across quarters,RATIO_IT,IT,Italy,2016-Q2,116.41331126257,116.14744219895,modify,copy of the 2016-Q1 value into 2 quarters,AN05 STALE_SERIES,DT-02
+E04,Repeated value across quarters,RATIO_IT,IT,Italy,2016-Q3,115.48467614061,116.14744219895,modify,copy of the 2016-Q1 value into 2 quarters,AN05 STALE_SERIES,DT-02
+E05,Repeated value across quarters,CREDIT_CA,CA,Canada,2024-Q1,6536.724,6529.495,modify,copy of the 2023-Q4 value into 3 quarters,AN05 STALE_SERIES,DT-02
+E05,Repeated value across quarters,CREDIT_CA,CA,Canada,2024-Q2,6632.037,6529.495,modify,copy of the 2023-Q4 value into 3 quarters,AN05 STALE_SERIES,DT-02
+E05,Repeated value across quarters,CREDIT_CA,CA,Canada,2024-Q3,6734.548,6529.495,modify,copy of the 2023-Q4 value into 3 quarters,AN05 STALE_SERIES,DT-02
+E06,Missing row,CREDIT_ES,ES,Spain,2015-Q4,1957.193,,delete row,"row removed; identifying fields: series_id, country, period",AN01 MISSING_PERIOD (absent quarter),DQ-01
+E07,Missing value,RATIO_GB,GB,United Kingdom,2018-Q2,157.67670972257,,modify,"row kept, value emptied",AN01 MISSING_PERIOD (missing value),DQ-01
+E08,Missing latest period,RATIO_US,US,United States,2026-Q2,142.47582334676,,delete row,"row removed; identifying fields: series_id, country, period","AN01 MISSING_PERIOD, High (latest period)","DQ-01, DQ-04"
+E09,Duplicate observation,RATIO_FR,FR,France,2012-Q4,185.13735183497,185.13735183497,duplicate row,exact copy inserted after the original,AN02 DUPLICATE,DQ-02
+E10,Inconsistency between related series,CREDIT_US,US,United States,2025-Q1,42873.586,46732.209,modify,+9 % on this value only; related series unchanged,AN07 CROSS_SERIES_INCONSISTENCY,DT-03
+E11,Value outside limits,RATIO_ES,ES,Spain,2011-Q3,227.19898648992,-15,modify,replaced by -15; documented limits apply,Validity alert (no AN code),DQ-03
+E12,Peer divergence,RATIO_GB,GB,United Kingdom,2023-Q4,140.09165550313,134.488,modify,-4 % on this value only; related series unchanged,AN06 PEER_DIVERGENCE,DT-04
