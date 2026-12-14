@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+.DS_Store
+.pytest_cache/
+# runs are evidence: kept locally, published as release artefacts, not committed
+runs/*
+!runs/.gitkeep
+*.duckdb

@@ -1,0 +1,76 @@
+# Evidence checklist (brief, Appendix B). Defined and versioned BEFORE the assessed runs.
+# Completion = 100 x completed applicable items / applicable items, equal weights.
+# Run-level items are checked once per run; alert-level and review-level items are checked
+# for EACH alert, so a missing value in one alert is not hidden by another.
+# An item is excluded only when the workflow makes it not applicable, with the reason recorded.
+# Blockers prevent acceptance whatever the percentage (brief §7.2).
+
+checklist_id: CL-1.0
+effective_date: "2026-12-15"
+minimum_completion_pct: 95
+
+run_items:
+  run_identity:
+    - {id: RI-1, field: run_id}
+    - {id: RI-2, field: started_at}
+    - {id: RI-3, field: ended_at}
+    - {id: RI-4, field: started_by}
+  input_evidence:
+    - {id: IN-1, field: source_url}
+    - {id: IN-2, field: download_date}
+    - {id: IN-3, field: file_name}
+    - {id: IN-4, field: sha256}
+    - {id: IN-5, field: required_columns_and_types_version}
+    - {id: IN-6, field: saved_input_dataset, blocker: true}
+  configuration:
+    - {id: CF-1, field: control_catalogue_version, blocker: true}
+    - {id: CF-2, field: profile_version_and_thresholds, blocker: true}
+    - {id: CF-3, field: selected_countries_and_series}
+  model_evidence:
+    - {id: MD-1, field: methods_and_settings}
+    - {id: MD-2, field: training_period, not_applicable_if: "no trained model (rolling windows only)"}
+    - {id: MD-3, field: code_or_model_version, blocker: true}
+    - {id: MD-4, field: random_seed, not_applicable_if: "no random process in detection"}
+  execution_evidence:
+    - {id: EX-1, field: step_logs}
+    - {id: EX-2, field: row_counts}
+    - {id: EX-3, field: control_results}
+    - {id: EX-4, field: warnings_and_failures}
+  output_evidence:
+    - {id: OU-1, field: alert_dataset}
+    - {id: OU-2, field: summary_metrics}
+    - {id: OU-3, field: report_reference}
+  reproducibility:
+    - {id: RP-1, field: software_and_library_versions, blocker: true}
+    - {id: RP-2, field: instructions_to_repeat}
+    - {id: RP-3, field: comparison_of_results, not_applicable_if: "no replay requested yet"}
+  index_of_evidence_files:
+    - {id: IX-1, field: manifest_with_location_format_hash_created_at, blocker: true}
+  effectiveness:            # team addition (CN-01)
+    - {id: CN-1, field: canary_certificate}
+
+per_alert_items:            # brief §5.2
+  - {id: AL-1, field: alert_id}
+  - {id: AL-2, field: series_id}
+  - {id: AL-3, field: country}
+  - {id: AL-4, field: period}
+  - {id: AL-5, field: observed_value}
+  - {id: AL-6, field: method}
+  - {id: AL-7, field: score}
+  - {id: AL-8, field: threshold}
+  - {id: AL-9, field: severity}
+  - {id: AL-10, field: rank}
+  - {id: AL-11, field: reason_code}
+  - {id: AL-12, field: supporting_observations}
+  - {id: AL-13, field: summary_max_80_words}
+
+per_review_items:           # brief §5.3, Table 8 - not applicable while the alert is New
+  common:
+    - {id: RV-A, field: status}
+    - {id: RV-B, field: reviewer_id}
+    - {id: RV-C, field: decided_at}
+  by_status:
+    confirmed_anomaly: [reason, proposed_action]
+    expected_movement: [explanation]
+    false_positive: [reason, feedback_label]
+    deferred: [reason, info_needed, follow_up_owner, target_date]

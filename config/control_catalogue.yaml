@@ -1,0 +1,548 @@
+# Control catalogue. Every entry carries the fields required by the brief, Appendix C.2:
+# id, name, objective, type, datasets and fields, rule logic or model, parameters and threshold,
+# severity, frequency, owner, reviewer, expected output and evidence, failure handling,
+# resolution action, version, effective date.
+# Parameters point to keys of the use-case profile (profile:...) so that no threshold is duplicated here.
+# Layers: 1 = reusable, no parameter · 2 = reusable, parameters set by the profile · 3 = use-case specific.
+# Identifiers follow the Executive MBA catalogue (CC-1.2) where they exist; TR-01 and CN-01 are team additions.
+
+catalogue_id: CC-2.0
+effective_date: "2026-12-15"
+status: draft                 # approved by the control owner before assessed runs
+owner_default: control_owner
+
+controls:
+  - id: LD-01
+    name: Schema check
+    objective: Required columns are present
+    type: preventive, deterministic rule
+    layer: 2
+    stage: 1 Load
+    datasets: [reference, test]
+    fields: profile:load.required_columns
+    logic: every required column exists in the input file
+    parameters: {}
+    severity: high
+    frequency: every run
+    owner: control_owner
+    reviewer: production_analyst
+    output: pass or fail, list of missing columns
+    evidence: execution_log.json
+    failure_handling: stop the run and record the loading problem
+    resolution: production analyst fixes the input and reruns
+    version: "1.0.0"
+    effective_date: "2026-12-15"
+
+  - id: LD-02
+    name: Types and formats
+    objective: Values are numeric or empty; periods follow YYYY-Qn
+    type: preventive, deterministic rule
+    layer: 1
+    stage: 1 Load
+    datasets: [reference, test]
+    fields: [period, value]
+    logic: regex ^\d{4}-Q[1-4]$ on period; value parses as a number or is empty
+    parameters: {}
+    severity: high
+    frequency: every run
+    owner: control_owner
+    reviewer: production_analyst
+    output: counts of invalid periods and values
+    evidence: execution_log.json
+    failure_handling: stop the run
+    resolution: fix the input and rerun
+    version: "1.0.0"
+    effective_date: "2026-12-15"
+
+  - id: LD-03
+    name: Source integrity
+    objective: The input file is unchanged since it was saved
+    type: detective, deterministic rule
+    layer: 1
+    stage: 1 Load
+    datasets: [reference, test]
+    fields: whole file
+    logic: SHA-256 of the file equals the hash recorded in data/sources.json
+    parameters: {}
+    severity: high
+    frequency: every run
+    owner: control_owner
+    reviewer: production_analyst
+    output: computed and recorded hash
+    evidence: input.json
+    failure_handling: stop the run
+    resolution: restore the saved file; any new download is a new version
+    version: "1.0.0"
+    effective_date: "2026-12-15"
+
+  - id: LD-04
+    name: Row count
+    objective: The volume received is as expected
+    type: detective, deterministic rule
+    layer: 2
+    stage: 1 Load
+    datasets: [reference, test]
+    fields: all rows
+    logic: abs(rows - expected) / expected <= tolerance
+    parameters: {tolerance_pct: profile:load.row_tolerance_pct}
+    severity: medium
+    frequency: every run
+    owner: control_owner
+    reviewer: production_analyst
+    output: rows received, rows expected, deviation
+    evidence: execution_log.json
+    failure_handling: warning, the run continues
+    resolution: production analyst checks the extract
+    version: "1.0.0"
+    effective_date: "2026-12-15"
+
+  - id: LD-05
+    name: Data age
+    objective: The extract is recent enough to be used
+    type: preventive, deterministic rule
+    layer: 2
+    stage: 1 Load
+    datasets: [reference, test]
+    fields: download date in data/sources.json
+    logic: run date - download date <= max age
+    parameters: {max_days: profile:load.max_data_age_days}
+    severity: high
+    frequency: every run
+    owner: control_owner
+    reviewer: production_analyst
+    output: age in days
+    evidence: input.json
+    failure_handling: stop the run
+    resolution: download a new extract as a new version
+    version: "1.0.0"
+    effective_date: "2026-12-15"
+
+  - id: DQ-01
+    name: Completeness
+    objective: Every expected period is present and filled
+    type: detective, deterministic rule
+    layer: 2
+    stage: 2 Data quality
+    anomaly: AN01 MISSING_PERIOD
+    datasets: [reference, test]
+    fields: [series_id, period, value]
+    logic: expected periods from first_period to last_period minus recorded periods; empty values counted separately
+    parameters: {first: profile:scope.first_period, last: profile:scope.last_period}
+    severity: medium, high if the latest required period is absent
+    frequency: every run
+    owner: control_owner
+    reviewer: business_reviewer
+    output: one alert per absent quarter or empty value, distinguishing the two
+    evidence: alerts.json (expected and available periods)
+    failure_handling: alert, the run continues
+    resolution: business reviewer confirms with the source
+    version: "1.0.0"
+    effective_date: "2026-12-15"
+
+  - id: DQ-02
+    name: Uniqueness
+    objective: One row per series and period
+    type: detective, deterministic rule
+    layer: 2
+    stage: 2 Data quality
+    anomaly: AN02 DUPLICATE
+    datasets: [reference, test]
+    fields: [series_id, country, period]
+    logic: count rows per key; alert from 2
+    parameters: {}
+    severity: high
+    frequency: every run
+    owner: control_owner
+    reviewer: business_reviewer
+    output: duplicated keys and identifying fields
+    evidence: alerts.json
+    failure_handling: keep the first row, alert, continue
+    resolution: production analyst checks the load and reruns
+    version: "1.0.0"
+    effective_date: "2026-12-15"
+
+  - id: DQ-03
+    name: Validity
+    objective: Values stay within documented limits
+    type: detective, deterministic rule
+    layer: 2
+    stage: 2 Data quality
+    anomaly: VAL VALUE_OUT_OF_LIMITS (no AN code in the brief)
+    datasets: [reference, test]
+    fields: [measure, value]
+    logic: min <= value <= max per measure
+    parameters: {limits: profile:quality.value_limits}
+    severity: high
+    frequency: every run
+    owner: control_owner
+    reviewer: business_reviewer
+    output: value and limits; the value is excluded from detection
+    evidence: alerts.json
+    failure_handling: exclude the value, alert, continue
+    resolution: check the source value and its unit
+    version: "1.0.0"
+    effective_date: "2026-12-15"
+
+  - id: DQ-04
+    name: Timeliness
+    objective: Every series reaches the expected latest period
+    type: detective, deterministic rule
+    layer: 2
+    stage: 2 Data quality
+    datasets: [reference, test]
+    fields: [series_id, period]
+    logic: latest period per series equals last_period
+    parameters: {last: profile:scope.last_period}
+    severity: high
+    frequency: every run
+    owner: control_owner
+    reviewer: business_reviewer
+    output: lagging series
+    evidence: execution_log.json
+    failure_handling: alert, continue
+    resolution: check the publication calendar of the source
+    version: "1.0.0"
+    effective_date: "2026-12-15"
+
+  - id: DQ-05
+    name: Reconciliation
+    objective: Rows in = rows excluded + rows passed to detection
+    type: detective, deterministic rule
+    layer: 1
+    stage: 2 Data quality
+    datasets: [reference, test]
+    fields: all rows
+    logic: rows_in == duplicates + empty + out_of_limits + passed
+    parameters: {}
+    severity: high
+    frequency: every run
+    owner: control_owner
+    reviewer: production_analyst
+    output: reconciliation bridge
+    evidence: execution_log.json
+    failure_handling: stop the run
+    resolution: investigate the processing defect before any rerun
+    version: "1.0.0"
+    effective_date: "2026-12-15"
+
+  - id: DT-01
+    name: Unusual change
+    objective: Detect point spikes and drops against the series' own history
+    type: detective, statistical (univariate)
+    layer: 2
+    stage: 3 Detect
+    anomaly: AN03 POINT_SPIKE
+    datasets: [reference, test]
+    fields: [series_id, period, value]
+    logic: robust z-score of the quarterly log change vs median and MAD x 1.4826 of the previous window
+    parameters: {window: profile:detection.unusual_change.window, min_history: profile:detection.unusual_change.min_history, threshold: profile:detection.unusual_change.threshold, high_from: profile:detection.unusual_change.high_from}
+    severity: medium, high from high_from
+    frequency: every run
+    owner: control_owner
+    reviewer: business_reviewer
+    output: score, threshold, expected range, rank
+    evidence: alerts.json, model.json
+    failure_handling: method skipped for a series with too short a history; rules continue
+    resolution: reviewer decides; threshold change only through a change request
+    version: "1.0.0"
+    effective_date: "2026-12-15"
+
+  - id: DT-02
+    name: Stale series
+    objective: Detect values not refreshed across quarters
+    type: detective, deterministic rule
+    layer: 2
+    stage: 3 Detect
+    anomaly: AN05 STALE_SERIES
+    datasets: [reference, test]
+    fields: [series_id, period, value]
+    logic: count consecutive identical values
+    parameters: {min_repeats: profile:detection.stale.min_repeats}
+    severity: medium
+    frequency: every run
+    owner: control_owner
+    reviewer: business_reviewer
+    output: repeated quarters and the repetition threshold
+    evidence: alerts.json
+    failure_handling: alert, continue
+    resolution: check that the source was refreshed
+    version: "1.0.0"
+    effective_date: "2026-12-15"
+
+  - id: DT-03
+    name: Cross-series consistency
+    objective: Credit and its credit-to-GDP ratio move consistently
+    type: detective, deterministic rule (contextual)
+    layer: 2
+    stage: 3 Detect
+    anomaly: AN07 CROSS_SERIES_INCONSISTENCY
+    datasets: [reference, test]
+    fields: [credit value, ratio value, same country and period]
+    logic: quarterly change of implied GDP (credit / ratio x 100) beyond tolerance
+    parameters: {tolerance_pct: profile:detection.cross_series.tolerance_pct}
+    severity: high
+    frequency: every run
+    owner: control_owner
+    reviewer: business_reviewer
+    output: compared observations and implied GDP change
+    evidence: alerts.json
+    failure_handling: skipped when one of the related values is missing; DQ-01 reports it
+    resolution: reviewer checks which value changed
+    version: "1.0.0"
+    effective_date: "2026-12-15"
+
+  - id: DT-04
+    name: Peer divergence
+    objective: Detect a country moving differently from the others in the same quarter
+    type: detective, statistical (comparison group)
+    layer: 2
+    stage: 3 Detect
+    anomaly: AN06 PEER_DIVERGENCE
+    datasets: [reference, test]
+    fields: [measure, country, period, value]
+    logic: robust z-score of each country's centred change against the other countries, same quarter
+    parameters: {threshold: profile:detection.peers.threshold, min_countries: profile:detection.peers.min_countries, min_spread_pct: profile:detection.peers.min_spread_pct}
+    severity: medium
+    frequency: every run
+    owner: control_owner
+    reviewer: business_reviewer
+    output: score, comparison group and its values
+    evidence: alerts.json
+    failure_handling: abstain when fewer than min_countries have a value; recorded as abstention
+    resolution: reviewer decides
+    version: "1.0.0"
+    effective_date: "2026-12-15"
+
+  - id: DT-05
+    name: Sustained level change
+    objective: Detect where a series' level changes over time
+    type: detective, statistical (change-point)
+    layer: 2
+    stage: 3 Detect
+    anomaly: AN04 PERSISTENT_SHIFT
+    datasets: [reference, test]
+    fields: [series_id, period, value]
+    logic: PELT change-point detection (library ruptures) on the quarterly log change
+    parameters: {method: profile:detection.change_point.method, model: profile:detection.change_point.model, penalty: profile:detection.change_point.penalty, min_size: profile:detection.change_point.min_size}
+    severity: high
+    frequency: every run
+    owner: control_owner
+    reviewer: business_reviewer
+    output: change date, values before and after
+    evidence: alerts.json, model.json (library version)
+    failure_handling: skipped for too short a series, recorded
+    resolution: reviewer decides
+    version: "1.0.0"
+    effective_date: "2026-12-15"
+
+  - id: TR-01
+    name: Likely cause triage
+    objective: Suggest whether an event looks like a data error or an economic movement
+    type: advisory (never decides)
+    layer: 2
+    stage: 4 Explain
+    datasets: [reference, test]
+    fields: alerts of the run, credit and ratio of the same country
+    logic: three signals - A common shock across countries, B credit/ratio coherence, C shape of the movement
+    parameters: {share: profile:triage.common_shock.share_of_countries, min_countries: profile:triage.common_shock.min_countries}
+    severity: none (advisory)
+    frequency: every run
+    owner: control_owner
+    reviewer: business_reviewer
+    output: probable_data_error, probable_economic_movement or indeterminate, with the signals used
+    evidence: alerts.json
+    failure_handling: signal A inconclusive below min_countries; result indeterminate rather than guessed
+    resolution: reviewer decides; a wrong suggestion is labelled in review feedback
+    version: "1.0.0"
+    effective_date: "2026-12-15"
+
+  - id: EX-01
+    name: Explanation completeness
+    objective: Every alert has a reason code, supporting observations and a summary of at most 80 words
+    type: detective, deterministic rule
+    layer: 1
+    stage: 4 Explain
+    datasets: [alerts]
+    fields: [reason_code, score, threshold, observations, summary]
+    logic: all fields present and summary word count <= max_words
+    parameters: {max_words: profile:explanation.max_words}
+    severity: high
+    frequency: every alert
+    owner: control_owner
+    reviewer: business_reviewer
+    output: explanation status complete or incomplete
+    evidence: alerts.json
+    failure_handling: mark the alert "explanation incomplete"
+    resolution: data specialist fixes the explanation template
+    version: "1.0.0"
+    effective_date: "2026-12-15"
+
+  - id: RV-01
+    name: Review completeness
+    objective: Every decision has the fields Table 8 requires for its status
+    type: preventive, deterministic rule
+    layer: 1
+    stage: 5 Review
+    datasets: [review decisions]
+    fields: [status, reason, action, explanation, feedback_label, info_needed, follow_up, target_date, reviewer_id, decided_at]
+    logic: required fields per status (brief Table 8)
+    parameters: {}
+    severity: high
+    frequency: every decision
+    owner: control_owner
+    reviewer: internal_auditor
+    output: decision recorded or refused with the missing fields
+    evidence: review.json, audit log
+    failure_handling: refuse the decision; the alert stays unresolved
+    resolution: reviewer completes the fields
+    version: "1.0.0"
+    effective_date: "2026-12-15"
+
+  - id: RV-02
+    name: Deferred follow-up
+    objective: No Deferred alert passes its target date unnoticed
+    type: detective, deterministic rule
+    layer: 1
+    stage: 5 Review
+    datasets: [review decisions]
+    fields: [status, target_date]
+    logic: status Deferred and target_date < today
+    parameters: {}
+    severity: medium
+    frequency: daily and at each run
+    owner: control_owner
+    reviewer: business_reviewer
+    output: overdue alerts
+    evidence: audit log
+    failure_handling: reminder, then escalation level 1 (control owner)
+    resolution: reviewer decides or sets a new target with a reason
+    version: "1.0.0"
+    effective_date: "2026-12-15"
+
+  - id: RV-03
+    name: Accepted-suggestion sampling
+    objective: Detect rubber-stamping of AEGIS suggestions (automation bias)
+    type: detective, monitoring indicator
+    layer: 2
+    stage: 5 Review
+    datasets: [review decisions]
+    fields: [status, suggested_cause, accepted_suggestion]
+    logic: share of decisions that accept the suggestion unchanged
+    parameters: {alert_above_pct: 80}
+    severity: low
+    frequency: monthly
+    owner: control_owner
+    reviewer: internal_auditor
+    output: share and a sample of decisions to re-check
+    evidence: monitoring export
+    failure_handling: sample decisions for quality review; never used to evaluate individuals
+    resolution: control owner reviews the sample
+    version: "1.0.0"
+    effective_date: "2026-12-15"
+
+  - id: CN-01
+    name: Effectiveness certificate (canary errors)
+    objective: Prove at every run that detection still catches known error types
+    type: detective, self-test
+    layer: 1
+    stage: 6 Evidence
+    datasets: [shadow copy of the run input]
+    fields: all
+    logic: inject canary errors with a recorded seed into a shadow copy, run stages 1-4, check each is caught by its expected control
+    parameters: {share_pct: profile:canary.share_of_observations_pct, max_per_series: profile:canary.max_per_series, seed: profile:canary.random_seed}
+    severity: high
+    frequency: every run
+    owner: control_owner
+    reviewer: internal_auditor
+    output: certificate with canaries caught and missed
+    evidence: certificate.json
+    failure_handling: a missed canary flags the run and escalates to level 1
+    resolution: data specialist investigates the control before the next release
+    version: "1.0.0"
+    effective_date: "2026-12-15"
+
+  - id: EV-01
+    name: Evidence completeness
+    objective: The evidence pack is complete
+    type: detective, deterministic rule
+    layer: 1
+    stage: 6 Evidence
+    anomaly: AN08 EVIDENCE_GAP
+    datasets: [evidence pack]
+    fields: config/evidence_checklist.yaml
+    logic: 100 x completed applicable items / applicable items; any missing item marks the pack incomplete
+    parameters: {minimum_pct: 95}
+    severity: high
+    frequency: every run
+    owner: control_owner
+    reviewer: internal_auditor
+    output: completion %, numerator, denominator, exclusions, missing items
+    evidence: manifest.json, completeness.json
+    failure_handling: raise AN08, mark incomplete, block publication, escalate level 1
+    resolution: complete the missing item
+    version: "1.0.0"
+    effective_date: "2026-12-15"
+
+  - id: EV-02
+    name: Evidence blockers
+    objective: Input data, settings, software versions and file index are present
+    type: preventive, deterministic rule
+    layer: 1
+    stage: 6 Evidence
+    anomaly: AN08 EVIDENCE_GAP
+    datasets: [evidence pack]
+    fields: blockers in config/evidence_checklist.yaml
+    logic: each blocker present and usable
+    parameters: {}
+    severity: high
+    frequency: every run
+    owner: control_owner
+    reviewer: internal_auditor
+    output: list of missing blockers
+    evidence: completeness.json
+    failure_handling: reject the run whatever the percentage, escalate level 2
+    resolution: rebuild the pack; investigate why the item was not saved
+    version: "1.0.0"
+    effective_date: "2026-12-15"
+
+  - id: EV-03
+    name: Integrity re-check
+    objective: No evidence file changed after the run
+    type: detective, deterministic rule
+    layer: 1
+    stage: 6 Evidence
+    datasets: [evidence pack]
+    fields: manifest.json
+    logic: recompute SHA-256 of each file and compare with the manifest; check the hash chain to the previous run
+    parameters: {}
+    severity: high
+    frequency: on request and before publication
+    owner: control_owner
+    reviewer: internal_auditor
+    output: files verified, files changed
+    evidence: audit log
+    failure_handling: mark the pack compromised, block publication, escalate level 2
+    resolution: investigate; restore from the saved version
+    version: "1.0.0"
+    effective_date: "2026-12-15"
+
+  - id: EV-04
+    name: Reproduction
+    objective: A saved run can be replayed with the same results
+    type: detective, deterministic rule
+    layer: 1
+    stage: 6 Evidence
+    datasets: [saved run]
+    fields: input, profile, catalogue, software versions
+    logic: rerun with saved inputs; same alert IDs and max score difference <= tolerance
+    parameters: {tolerance: profile:replay.score_tolerance}
+    severity: high
+    frequency: on request
+    owner: control_owner
+    reviewer: internal_auditor
+    output: comparison of alert IDs and scores
+    evidence: reproducibility.json
+    failure_handling: flag the run as not reproducible, escalate level 2
+    resolution: investigate the environment or version difference
+    version: "1.0.0"
+    effective_date: "2026-12-15"

@@ -1,0 +1,9 @@
+# Pinned at first install; versions are recorded in every run's evidence pack.
+pandas
+numpy
+pyyaml
+duckdb
+ruptures
+streamlit
+plotly
+pytest

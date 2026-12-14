@@ -1,0 +1,8 @@
+# Evidence retention: set by policy, never in code (brief, Appendix B.2).
+# The real period is an SG decision; this value is an assumption for the MVP.
+policy_id: RP-1.0
+effective_date: "2026-12-15"
+retention_days: 3650          # assumption: 10 years, to be set by SG
+on_expiry: archive            # archive, never silent deletion
+overwrite_allowed: false      # corrections create a new version
+decided_by: it_department

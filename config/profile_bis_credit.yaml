@@ -1,0 +1,97 @@
+# Use-case profile: the use-case-specific settings (the "20 %").
+# Every value here is a governed parameter: it changes only through a change request
+# (proposed by the model or data specialist, decided by the control owner).
+# The engine reads this file; no threshold lives in the code.
+
+profile_id: BIS-CREDIT
+profile_version: "1.0.0"
+effective_date: "2026-12-15"
+status: draft            # draft -> approved (by control owner) before assessed runs
+
+source:
+  datasets:
+    credit:
+      bis_dataset: WS_TC
+      title: Credit to the non-financial sector
+      file: data/raw/WS_TC_csv_flat.zip
+      url: https://data.bis.org/static/bulk/WS_TC_csv_flat.zip
+      series_filter:              # one series per country, to confirm after download
+        FREQ: Q
+        BORROWERS_CTY: "{country}"
+        TC_BORROWERS: P           # private non-financial sector
+        TC_LENDERS: A             # all sectors
+        VALUATION: M              # market value
+        UNIT_TYPE: XDC            # domestic currency
+        TC_ADJUST: A              # adjusted for breaks
+    ratio:
+      bis_dataset: WS_CREDIT_GAP
+      title: Credit-to-GDP gaps
+      file: data/raw/WS_CREDIT_GAP_csv_flat.zip
+      url: https://data.bis.org/static/bulk/WS_CREDIT_GAP_csv_flat.zip
+      series_filter:
+        FREQ: Q
+        BORROWERS_CTY: "{country}"
+        TC_BORROWERS: P
+        TC_LENDERS: A
+        CG_DTYPE: A               # credit-to-GDP ratio, actual data
+
+scope:
+  countries: [FR, DE, IT, ES, US, GB, JP, CA]   # brief: 5 to 10 countries
+  first_period: "2010-Q1"                       # to confirm after download
+  last_period: "2026-Q2"
+  min_quarters_per_series: 40                   # brief §3.2 step 2
+
+mapping:                       # reference dataset columns
+  series_id: series_id
+  country: country
+  measure: measure
+  period: period
+  value: value
+
+load:
+  required_columns: [series_id, dataset, bis_series_key, country, measure, unit, period, value]
+  row_tolerance_pct: 2
+  max_data_age_days: 120
+
+quality:
+  value_limits:
+    credit: {min: 0}
+    ratio: {min: 0, max: 400}
+
+detection:
+  unusual_change:               # DT-01, robust z-score (MAD) on quarterly log change
+    window: 20
+    min_history: 8
+    threshold: 3.5              # Iglewicz and Hoaglin (1993) modified z-score cut-off
+    high_from: 6.0
+  stale:                        # DT-02
+    min_repeats: 2
+  cross_series:                 # DT-03, implied GDP = credit / ratio x 100
+    tolerance_pct: 6.0
+  peers:                        # DT-04
+    threshold: 3.5
+    min_countries: 4            # below this, the method abstains
+    min_spread_pct: 0.75
+  change_point:                 # DT-05, sustained level change
+    method: pelt
+    model: rbf
+    penalty: 10.0
+    min_size: 4
+
+triage:                         # TR-01, likely cause (team innovation)
+  common_shock:
+    share_of_countries: 0.5
+    min_countries: 3            # below this, signal A is "inconclusive"
+  output_values: [probable_data_error, probable_economic_movement, indeterminate]
+
+explanation:
+  max_words: 80
+
+canary:                         # CN-01, effectiveness certificate (team innovation)
+  enabled: true
+  share_of_observations_pct: 1.0
+  max_per_series: 1
+  random_seed: 4127
+
+replay:
+  score_tolerance: 1.0e-6       # EV-04, documented tolerance (brief §7.2)

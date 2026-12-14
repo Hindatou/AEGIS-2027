@@ -1,0 +1,99 @@
+# Access policy: who can see, propose or decide what.
+# Principles: least privilege (hidden, not just locked), scope by data domain,
+# whoever proposes never decides, nothing is edited in place.
+# In the MVP the role comes from a role selector; in production from SG identity and access management.
+
+policy_id: AP-1.0
+effective_date: "2026-12-15"
+
+levels:
+  hidden: not shown in the interface
+  view: read-only
+  view_scope: read-only, limited to the user's countries and series
+  propose: drafts a new version, cannot approve it
+  decide: approves a new version, never their own proposal
+  act: performs the action (run, record, build, verify)
+
+roles: [production_analyst, business_reviewer, control_owner, data_specialist, internal_auditor, it_department]
+
+objects:
+  thresholds_and_severities:
+    production_analyst: hidden
+    business_reviewer: view_scope
+    control_owner: decide
+    data_specialist: propose
+    internal_auditor: view
+    it_department: hidden
+  detection_settings:
+    production_analyst: hidden
+    business_reviewer: hidden
+    control_owner: decide
+    data_specialist: propose
+    internal_auditor: view
+    it_department: view
+  triage_rules:
+    production_analyst: hidden
+    business_reviewer: view
+    control_owner: decide
+    data_specialist: propose
+    internal_auditor: view
+    it_department: hidden
+  scope_countries_series:
+    production_analyst: view
+    business_reviewer: view_scope
+    control_owner: decide
+    data_specialist: view
+    internal_auditor: view
+    it_department: hidden
+  source_data_and_runs:
+    production_analyst: act
+    business_reviewer: view_scope
+    control_owner: view
+    data_specialist: view
+    internal_auditor: view
+    it_department: hidden
+  error_register:              # opened only after the alerts are frozen
+    production_analyst: hidden
+    business_reviewer: hidden
+    control_owner: hidden
+    data_specialist: act
+    internal_auditor: view
+    it_department: hidden
+  review_decisions:
+    production_analyst: view
+    business_reviewer: act     # own scope only
+    control_owner: view
+    data_specialist: view
+    internal_auditor: view
+    it_department: hidden
+  evidence_pack:
+    production_analyst: act    # built automatically by the run
+    business_reviewer: view_scope
+    control_owner: view
+    data_specialist: view
+    internal_auditor: act      # verify integrity and replay
+    it_department: view
+  control_catalogue:
+    production_analyst: view
+    business_reviewer: view
+    control_owner: decide
+    data_specialist: propose
+    internal_auditor: view
+    it_department: view
+  roles_access_retention:
+    production_analyst: hidden
+    business_reviewer: hidden
+    control_owner: view        # quarterly access review
+    data_specialist: hidden
+    internal_auditor: view
+    it_department: decide
+
+demo_users:                    # MVP only
+  - {id: PA-01, role: production_analyst, scope: all}
+  - {id: REV-01, role: business_reviewer, scope: [FR, DE, IT, ES]}
+  - {id: REV-02, role: business_reviewer, scope: [US, GB, JP, CA]}
+  - {id: CO-01, role: control_owner, scope: all}
+  - {id: MDS-01, role: data_specialist, scope: all}
+  - {id: MDS-02, role: data_specialist, scope: all}
+  - {id: AUD-01, role: internal_auditor, scope: all}
+  - {id: IT-01, role: it_department, scope: all}
