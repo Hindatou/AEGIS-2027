@@ -315,22 +315,22 @@ controls:
 
   - id: DT-05
     name: Sustained level change
-    objective: Detect where a series' level changes over time
-    type: detective, statistical (change-point)
+    objective: Detect a level that stays away from its usual path for several quarters (change over time)
+    type: detective, statistical (change over time)
     layer: 2
     stage: 3 Detect
     anomaly: AN04 PERSISTENT_SHIFT
     datasets: [reference, test]
     fields: [series_id, period, value]
-    logic: PELT change-point detection (library ruptures) on the quarterly log change
-    parameters: {method: profile:detection.change_point.method, model: profile:detection.change_point.model, penalty: profile:detection.change_point.penalty, min_size: profile:detection.change_point.min_size}
+    logic: after a robust jump (DT-01 score above threshold), compare each following log level with the path extrapolated from the series' median change; a shift lasts while the gap keeps the same sign and at least persistence_ratio of the initial jump; an AN04 alert is raised when the level returns to its path after min_duration to max_duration quarters (a temporary shift, typical of a loading error); a level kept longer is reported by DT-01 with level_kept = true
+    parameters: {min_duration: profile:detection.sustained_shift.min_duration, max_duration: profile:detection.sustained_shift.max_duration, persistence_ratio: profile:detection.sustained_shift.persistence_ratio, threshold: profile:detection.unusual_change.threshold}
     severity: high
     frequency: every run
     owner: control_owner
     reviewer: business_reviewer
-    output: change date, values before and after
-    evidence: alerts.json, model.json (library version)
-    failure_handling: skipped for too short a series, recorded
+    output: shift start, duration, level change in %, return date if any
+    evidence: alerts.json, model.json
+    failure_handling: skipped for a series with too short a history; abstention recorded
     resolution: reviewer decides
     version: "1.0.0"
     effective_date: "2026-12-15"

@@ -3,7 +3,6 @@ pandas
 numpy
 pyyaml
 duckdb
-ruptures
 streamlit
 plotly
 pytest
