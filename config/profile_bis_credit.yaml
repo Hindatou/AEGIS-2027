@@ -78,9 +78,14 @@ detection:
     persistence_ratio: 0.5      # the gap must stay at least half the initial jump
 
 triage:                         # TR-01, likely cause (team innovation)
-  common_shock:
+  common_shock:                 # signal A
     share_of_countries: 0.5
     min_countries: 3            # below this, signal A is "inconclusive"
+    min_z: 2.0                  # a country "moves" when its own robust z-score reaches this
+  coherence:                    # signal B, implied GDP vs the other countries' implied GDP
+    threshold: 3.0
+    min_spread_pct: 1.0
+  decision_margin: 2            # net votes needed to suggest a cause; below: indeterminate
   output_values: [probable_data_error, probable_economic_movement, indeterminate]
 
 explanation:

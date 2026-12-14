@@ -22,9 +22,9 @@ Work in progress. This first commit sets the project structure and the governanc
 |---|---|
 | Governance configuration (`config/`) | draft, to approve before assessed runs |
 | Data preparation (`scripts/prepare_data.py`) | done: 16 series, 1,056 reference rows, 12 deliberate errors |
-| Engine, 6 stages (`aegis/`) | stages 1–3 done (load, data quality, detection DT-01..05) + comparison with the register; 4–6 to do |
+| Engine, 6 stages (`aegis/`) | stages 1–4 done (load, data quality, detection DT-01..05, explanation EX-01 + events and triage TR-01) + comparison with the register; 5–6 to do |
 | Interface (`app/`) | to do |
-| Tests (`tests/`) | 18 passing: reference data, all 12 deliberate errors, failure handling, determinism |
+| Tests (`tests/`) | 26 passing: reference data, all 12 deliberate errors, failure handling, determinism, explanations, triage |
 
 ## Project structure
 
@@ -78,6 +78,9 @@ non-financial sector, credit-to-GDP ratio) × 66 quarters (2010-Q1 to 2026-Q2) =
 | Deliberate errors found | 12 of 12 (100 %), each raised by its expected control |
 | Alerts on the test copy | 59, of which 24 match an injected error (40.7 %) |
 | Alerts on the unmodified reference data | 36: genuine movements (2012 Spain, 2020 pandemic shock…), to be explained, not assumed false positives |
+
+| Events to review | test copy: 59 alerts → 27 events; reference: 36 alerts → 16 events |
+| Likely-cause triage (advisory) | all 12 injected-error events → *probable data error*; reference: 0 data error, 7 economic movement, 9 indeterminate |
 
 The 12 errors were designed by the team, one or more per anomaly type: 100 % shows that each
 control works on its own type of error, not the detection rate on real data.

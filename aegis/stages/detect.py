@@ -153,6 +153,10 @@ def stage_detect(clean: dict[str, dict[str, float]], meta: dict[str, dict], cfg:
                 end = q_name(q_index(periods[-1]) + 1)
                 used.add(end)                         # the return to the path is part of the same event
                 level = r2((math.exp(float(np.median(res[:duration]))) - 1) * 100)
+                # block = the level comes back in one jump of similar size (typical of an error);
+                # gradual = it fades back over several quarters (typical of a recovery)
+                back = (ch.get(end, j["med"]) - j["med"]) / (j["chg"] - j["med"])
+                shape = "block" if -2 <= back <= -0.5 else "gradual"
                 alerts.append(make_alert(
                     reason_code="AN04", reason_label="PERSISTENT_SHIFT", control_id="DT-05", series_id=sid,
                     country=meta[sid]["country"], periods=periods, observed_value=s[q],
@@ -160,7 +164,7 @@ def stage_detect(clean: dict[str, dict[str, float]], meta: dict[str, dict], cfg:
                     score=r2(abs(j["z"])), threshold=U["threshold"], severity="High",
                     observations=[[p, s[p]] for p in ps if q_index(q) - 2 <= q_index(p) <= q_index(end)],
                     factors={**factors, "shift_start": q, "quarters_shifted": duration,
-                             "level_change_pct": level, "returns_in": end},
+                             "level_change_pct": level, "returns_in": end, "return_shape": shape},
                     expected_range=[r2(lo), r2(hi)]))
             else:
                 if returned and duration == 1:
