@@ -22,9 +22,9 @@ Work in progress. This first commit sets the project structure and the governanc
 |---|---|
 | Governance configuration (`config/`) | draft, to approve before assessed runs |
 | Data preparation (`scripts/prepare_data.py`) | done: 16 series, 1,056 reference rows, 12 deliberate errors |
-| Engine, 6 stages (`aegis/`) | to do |
+| Engine, 6 stages (`aegis/`) | stages 1–2 done (load LD-01..05, data quality DQ-01..05); 3–6 to do |
 | Interface (`app/`) | to do |
-| Tests (`tests/`) | to do |
+| Tests (`tests/`) | 11 passing: reference data, deliberate errors E06–E09 and E11, failure handling |
 
 ## Project structure
 
@@ -73,7 +73,12 @@ non-financial sector, credit-to-GDP ratio) × 66 quarters (2010-Q1 to 2026-Q2) =
 
 ## Set-up and run
 
-To be completed with the engine (target: one command to install, one to run).
+```
+pip install -r requirements.txt
+python -m pytest
+```
+
+The command to run AEGIS end to end comes with stages 3 to 6.
 
 ## Documentation
 
