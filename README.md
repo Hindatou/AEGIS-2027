@@ -23,8 +23,8 @@ Work in progress. This first commit sets the project structure and the governanc
 | Governance configuration (`config/`) | draft, to approve before assessed runs |
 | Data preparation (`scripts/prepare_data.py`) | done: 16 series, 1,056 reference rows, 12 deliberate errors |
 | Engine, 6 stages (`aegis/`) | all 6 stages done: load, data quality, detection DT-01..05, explanation + triage, review RV-01, evidence EV-01..04 + CN-01 certificate |
-| Interface (`app/`) | to do |
-| Tests (`tests/`) | 40 passing: reference data, deliberate errors, missing evidence, failure handling, review rules, replay, integrity |
+| Interface (`app/`) | done: runs, event desk, event review, evidence, governance, reviewer-time test |
+| Tests (`tests/`) | 45 passing: reference data, deliberate errors, missing evidence, failure handling, review rules, replay, integrity, governed changes |
 
 ## Project structure
 
@@ -98,6 +98,28 @@ python scripts/aegis.py replay RUN_ID              # EV-04: reproduce a saved ru
 python scripts/aegis.py integrity RUN_ID           # EV-03: check every evidence file against the manifest
 python scripts/aegis.py list                       # saved runs
 ```
+
+Interface:
+
+```
+streamlit run app/streamlit_app.py
+```
+
+Choose who you are in "You are acting as": each role sees and does only what the access policy
+(`config/access_policy.yaml`) allows. A business reviewer sees only the countries in their scope; only the
+production analyst starts runs; only the data specialist opens the error register (after the alerts are
+frozen) and proposes parameter changes; only the control owner approves them, never the author; only the
+internal auditor runs the integrity check and the replay. In production the role would come from SG identity
+and access management.
+
+| Screen | What it does |
+|---|---|
+| Runs | start a run, searchable list of saved runs, comparison of a test run with the error register |
+| Event desk | events with ranked alerts, likely cause and filters (country, period, severity, method, review status, likely cause) |
+| Event review | the three signals, the series with alerts and expected range, the alert summaries, the decision (Table 8, RV-01) |
+| Evidence | pack status, AN08, canary certificate, manifest, EV-03 integrity, EV-04 replay, JSON and HTML downloads |
+| Governance | governed parameters, change requests with automatic non-regression, access matrix, control catalogue |
+| Reviewer-time test | brief §7.3: same alerts in a bare list and in AEGIS format, timed; medians and agreement |
 
 Each run is saved in `runs/<run_id>/` and never overwritten: input copy, configuration snapshot, frozen
 alerts, events, review decisions (append-only) and numbered evidence packs (`evidence/v1`, `v2`…). A review
