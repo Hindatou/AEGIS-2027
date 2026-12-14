@@ -22,9 +22,9 @@ Work in progress. This first commit sets the project structure and the governanc
 |---|---|
 | Governance configuration (`config/`) | draft, to approve before assessed runs |
 | Data preparation (`scripts/prepare_data.py`) | done: 16 series, 1,056 reference rows, 12 deliberate errors |
-| Engine, 6 stages (`aegis/`) | stages 1–4 done (load, data quality, detection DT-01..05, explanation EX-01 + events and triage TR-01) + comparison with the register; 5–6 to do |
+| Engine, 6 stages (`aegis/`) | all 6 stages done: load, data quality, detection DT-01..05, explanation + triage, review RV-01, evidence EV-01..04 + CN-01 certificate |
 | Interface (`app/`) | to do |
-| Tests (`tests/`) | 26 passing: reference data, all 12 deliberate errors, failure handling, determinism, explanations, triage |
+| Tests (`tests/`) | 40 passing: reference data, deliberate errors, missing evidence, failure handling, review rules, replay, integrity |
 
 ## Project structure
 
@@ -89,10 +89,21 @@ control works on its own type of error, not the detection rate on real data.
 
 ```
 pip install -r requirements.txt
-python -m pytest
+python -m pytest                                   # 40 automated tests
+
+python scripts/aegis.py run --dataset test         # stages 1-4, canaries, frozen alerts, evidence pack v1
+python scripts/aegis.py verify RUN_ID              # then only: compare the frozen alerts with the error register
+python scripts/aegis.py run --dataset reference
+python scripts/aegis.py replay RUN_ID              # EV-04: reproduce a saved run
+python scripts/aegis.py integrity RUN_ID           # EV-03: check every evidence file against the manifest
+python scripts/aegis.py list                       # saved runs
 ```
 
-The command to run AEGIS end to end comes with stages 3 to 6.
+Each run is saved in `runs/<run_id>/` and never overwritten: input copy, configuration snapshot, frozen
+alerts, events, review decisions (append-only) and numbered evidence packs (`evidence/v1`, `v2`…). A review
+decision or a replay creates a new pack version. Each pack holds JSON records, `report.html`,
+`completeness.json` (checklist CL-1.0, item by item, alert by alert) and `manifest.json` (location, format,
+SHA-256 and creation time of every file, plus the hash of the previous run's manifest).
 
 ## Documentation
 
