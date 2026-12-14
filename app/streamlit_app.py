@@ -145,7 +145,7 @@ elif page == "Event desk":
 
     cert = record.get("certificate") or {}
     k = st.columns(5)
-    k[0].metric("Events to review", len(events), f"from {len(alerts)} alerts", delta_color="off")
+    k[0].metric(f"Events to review (from {len(alerts)} alerts)", len(events))
     for col, c in zip(k[1:4], CAUSE):
         col.metric(CAUSE[c], sum(e["likely_cause"] == c for e in events))
     k[4].metric("Canary errors caught", f"{cert.get('caught', 0)} / {len(cert.get('canaries', []))}")
